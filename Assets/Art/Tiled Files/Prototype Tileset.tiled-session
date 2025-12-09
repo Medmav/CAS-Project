@@ -3,7 +3,7 @@
         "height": 4300,
         "width": 2
     },
-    "activeFile": "ProtoTilemap.tsx",
+    "activeFile": "ProtoTilemap.tmx",
     "expandedProjectPaths": [
     ],
     "file.lastUsedOpenFilter": "All Files (*)",
@@ -12,8 +12,8 @@
             "scale": 0.75,
             "selectedLayer": 1,
             "viewCenter": {
-                "x": 810.6666666666666,
-                "y": 211.99999999999994
+                "x": 796,
+                "y": 269.3333333333333
             }
         },
         "ProtoTilemap.tsx": {
@@ -24,8 +24,8 @@
             "scale": 3,
             "selectedLayer": 0,
             "viewCenter": {
-                "x": 1210.6666666666665,
-                "y": 54.999999999999986
+                "x": 800.1666666666666,
+                "y": 800.1666666666666
             }
         }
     },
@@ -43,9 +43,9 @@
     ],
     "project": "Prototype Tileset.tiled-project",
     "recentFiles": [
+        "ProtoTilemap.tsx",
         "Rules/AutotileRules.tmx",
-        "ProtoTilemap.tmx",
-        "ProtoTilemap.tsx"
+        "ProtoTilemap.tmx"
     ],
     "tileset.lastUsedFormat": "tsx",
     "tileset.tileSize": {

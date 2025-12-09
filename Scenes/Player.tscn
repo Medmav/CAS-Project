@@ -72,9 +72,8 @@ _data = {
 [node name="Player" type="CharacterBody2D" node_paths=PackedStringArray("grapple")]
 script = ExtResource("1_gntrk")
 grapple = NodePath("GrappleShot")
-fallGravity = 1200
-jumpLimit = -200
-jumpStrength = 3000
+pullDownMultiplier = 4
+pullingStrength = 20
 
 [node name="Collision Box" type="CollisionShape2D" parent="."]
 position = Vector2(0, 1)

@@ -8,15 +8,18 @@ var grappleRadius : float
 @export var grappleStrength : int = 15
 @export var grappleDirection : Vector2
 @export var grappleGravity : int
-@export var grappleCatch : int = 2 #the factor falling velocity.y is divided by when the grapple attaches
+@export var grappleCatch : int = 2 #the factor falling velocity.y is divided by 
+# when the grapple attaches
 var grapplePoint : Vector2
-@export var fastfallGravity : int = 3000
-var fastfall : bool
+@export var pullDownMultiplier : int = 3000
+var pulling : bool
+@export var pullingStrength : int
 @export var reticalRange : int = 20
 #Change back to constant when find the right value 
 @export var jumpGravity := 400
 @export var fallGravity := 1200
-@export var walkSpeed := 100 #speed at which the character moves by default when a&d are pressed
+@export var walkSpeed := 100 #speed at which the character moves by default when 
+# a&d are pressed
 var amountOfJumps := 1
 @export var jumpLimit := -200
 var jumpCounter : int = 0
@@ -76,9 +79,9 @@ func _physics_process(delta : float) -> void:
 #endregion
 #region Move Down Control
 	if Input.is_action_pressed("Move Down"):
-		fastfall = true
+		pass
 	if Input.is_action_just_released("Move Down"):
-		fastfall = false
+		pass
 #endregion
 #region Grapple Logic
 	if grapple != null:
@@ -91,6 +94,10 @@ func _physics_process(delta : float) -> void:
 		if Input.is_action_just_released("Grapple"):
 			grappled = false
 #endregion
+	if Input.is_action_pressed("Grapple Pull"):
+		pulling = true
+	if Input.is_action_just_released("Grapple Pull"):
+		pulling = false
 #endregion
 	print(grappled)
 	queue_redraw()
@@ -112,8 +119,6 @@ func _draw():
 func getGravity() -> int:
 	if grappled:
 		return grappleGravity
-	elif fastfall:
-		return fastfallGravity
 	elif velocity.y <= 0:
 		jumping = true
 		return jumpGravity
@@ -159,7 +164,12 @@ func grapplePull():
 	if grappled:
 		collisionPoint = to_local(globalGrapplePoint)
 		grappleDirection = collisionPoint.normalized()
-		velocity += grappleStrength * grappleDirection
+		var strength = grappleStrength
+		if pulling:
+			strength = pullingStrength
+		if globalGrapplePoint.y > global_position.y:
+			strength *= pullDownMultiplier
+		velocity += strength * grappleDirection
 		print("pulling")
 	
 func grappleAttach():
