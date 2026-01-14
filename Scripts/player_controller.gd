@@ -1,22 +1,30 @@
 extends CharacterBody2D
 class_name PlayerController
 
+@export var physicsBody : CollisionShape2D
+@export var hitbox : CollisionShape2D
 @export var grapple : RayCast2D
 var grappledObject
 @export var grappleRange : int = 400
 var grappleRadius : float
 @export var grappleStrength : int = 15
+@export var grappleFriction : int = 0
 @export var grappleDirection : Vector2
 @export var grappleGravity : int
-@export var grappleCatch : int = 2 #the factor falling velocity.y is divided by when the grapple attaches
-var grapplePoint : Vector2
-@export var fastfallGravity : int = 3000
-var fastfall : bool
+@export var grappleElasticity : int
+@export var grappleCatch : int = 2 #the factor falling velocity.y is divided by 
+# when the grapple attaches
+var grappleMaxLength
+@export var pullDownMultiplier : int = 3000
+var pulling : bool
+@export var pullingStrength : int
 @export var reticalRange : int = 20
 #Change back to constant when find the right value 
 @export var jumpGravity := 400
 @export var fallGravity := 1200
-@export var walkSpeed := 100 #speed at which the character moves by default when a&d are pressed
+@export var walkSpeed := 100 #speed at which the character moves by default when 
+# a&d are pressed
+@export var grappleSpeed : int = 5
 var amountOfJumps := 1
 @export var jumpLimit := -200
 var jumpCounter : int = 0
@@ -51,16 +59,18 @@ func _physics_process(delta : float) -> void:
 	direction = Input.get_axis("Move Left", "Move Right")
 	if direction:
 		lastDirection = direction
-	if direction && abs(velocity.x) <= walkSpeed:
+	if direction && abs(velocity.x) <= walkSpeed && not grappled:
 		velocity.x = direction * walkSpeed
 		sliding = false
+	elif direction && grappled:
+		velocity.x += direction * grappleSpeed
 #endregion
 #region Slide Control
 	if Input.is_action_pressed("Slide"):
 		if is_on_floor() && abs(velocity.x) >= walkSpeed && not sliding:
 				velocity.x += lastDirection * slideSpeed
 				sliding = true
-				print(velocity.x)
+				
 #endregion
 #region Jump Control
 	if Input.is_action_pressed("Jump"):
@@ -76,9 +86,9 @@ func _physics_process(delta : float) -> void:
 #endregion
 #region Move Down Control
 	if Input.is_action_pressed("Move Down"):
-		fastfall = true
+		pass
 	if Input.is_action_just_released("Move Down"):
-		fastfall = false
+		pass
 #endregion
 #region Grapple Logic
 	if grapple != null:
@@ -91,8 +101,11 @@ func _physics_process(delta : float) -> void:
 		if Input.is_action_just_released("Grapple"):
 			grappled = false
 #endregion
+	if Input.is_action_pressed("Grapple Pull"):
+		pulling = true
+	if Input.is_action_just_released("Grapple Pull"):
+		pulling = false
 #endregion
-	print(grappled)
 	queue_redraw()
 	move_and_slide()
 	# End of Physics Process Loop
@@ -112,8 +125,6 @@ func _draw():
 func getGravity() -> int:
 	if grappled:
 		return grappleGravity
-	elif fastfall:
-		return fastfallGravity
 	elif velocity.y <= 0:
 		jumping = true
 		return jumpGravity
@@ -134,7 +145,9 @@ func countJumps():
 #endregion
 #region getFriction() -> float
 func getFriction() -> float:
-	if sliding:
+	if grappled:
+		return grappleFriction
+	elif sliding:
 		#print("slideFriction")
 		return slideFriction
 	elif not sliding:
@@ -158,15 +171,23 @@ func setMouseDirection():
 func grapplePull():
 	if grappled:
 		collisionPoint = to_local(globalGrapplePoint)
+		grapple.target_position = collisionPoint
 		grappleDirection = collisionPoint.normalized()
-		velocity += grappleStrength * grappleDirection
-		print("pulling")
+		var strength = grappleStrength
+		if pulling:
+			strength = pullingStrength
+		if globalGrapplePoint.y > global_position.y:
+			strength *= pullDownMultiplier
+		if grapple.target_position.length() > grappleMaxLength:
+			global_position = global_position + (grappleDirection * (collisionPoint.length() - grappleMaxLength))
+		velocity += strength * grappleDirection
 	
 func grappleAttach():
 	if grapple.is_colliding():
 		collisionPoint = to_local(grapple.get_collision_point())
 		globalGrapplePoint = grapple.get_collision_point()
 		grappledObject = grapple.get_collider()
+		grappleMaxLength = collisionPoint.length() + grappleElasticity
 		grappled = true
 		if velocity.y > 0 && globalGrapplePoint.y < global_position.y:
 			velocity.y /= grappleCatch
@@ -178,3 +199,5 @@ func grappleCheck(): #checks if the player can grapple
 			collisionPoint = to_local(grapple.get_collision_point())
 		else:
 			collisionPoint = Vector2(0,0)
+			
+			
