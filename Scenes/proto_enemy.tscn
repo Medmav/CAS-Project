@@ -1,0 +1,144 @@
+[gd_scene load_steps=14 format=3 uid="uid://baekxl11w1ymv"]
+
+[ext_resource type="Script" uid="uid://iekekbkijbm" path="res://Scripts/enemy_controller.gd" id="1_ih6q0"]
+[ext_resource type="Texture2D" uid="uid://dvf67wcndwxti" path="res://Assets/Art/ProtoEnemySpriteSheet.png" id="1_rmc5v"]
+[ext_resource type="PackedScene" uid="uid://bkxd2bknes1si" path="res://Scenes/health_component.tscn" id="2_d5kk5"]
+[ext_resource type="Script" uid="uid://cuimmvdm5kr4r" path="res://Scripts/enemy_animations.gd" id="2_ih6q0"]
+[ext_resource type="PackedScene" uid="uid://coo1kppj18iht" path="res://Scenes/hitbox_component.tscn" id="3_ih6q0"]
+
+[sub_resource type="Animation" id="Animation_vwd88"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:region_rect")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Rect2(0, 0, 32, 32)]
+}
+
+[sub_resource type="Animation" id="Animation_fuoum"]
+resource_name = "idle"
+length = 1.5
+loop_mode = 1
+step = 0.25
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:region_rect")
+tracks/0/interp = 0
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.25, 0.5, 0.75, 1, 1.25),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Rect2(0, 0, 32, 32), Rect2(32, 0, 32, 32), Rect2(64, 0, 32, 32), Rect2(96, 0, 32, 32), Rect2(128, 0, 32, 32), Rect2(160, 0, 32, 32)]
+}
+
+[sub_resource type="Animation" id="Animation_us4j1"]
+resource_name = "shoot"
+length = 2.0
+loop_mode = 1
+step = 0.25
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:region_rect")
+tracks/0/interp = 0
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Rect2(0, 64, 32, 32), Rect2(32, 64, 32, 32), Rect2(64, 64, 32, 32), Rect2(96, 64, 32, 32), Rect2(128, 64, 32, 32), Rect2(160, 64, 32, 32), Rect2(192, 64, 32, 32), Rect2(192, 64, 32, 32)]
+}
+
+[sub_resource type="Animation" id="Animation_m415a"]
+resource_name = "walk"
+length = 0.5
+loop_mode = 1
+step = 0.25
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:region_rect")
+tracks/0/interp = 0
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.25),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Rect2(0, 32, 32, 32), Rect2(32, 32, 32, 32)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_kr5ki"]
+_data = {
+&"RESET": SubResource("Animation_vwd88"),
+&"idle": SubResource("Animation_fuoum"),
+&"shoot": SubResource("Animation_us4j1"),
+&"walk": SubResource("Animation_m415a")
+}
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_baixe"]
+size = Vector2(13, 30)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_rmc5v"]
+size = Vector2(13, 30)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_d5kk5"]
+radius = 300.0
+
+[node name="Enemy" type="CharacterBody2D" node_paths=PackedStringArray("shootTimer", "detectionArea", "hitbox")]
+script = ExtResource("1_ih6q0")
+shootTimer = NodePath("ShootTimer")
+detectionArea = NodePath("Area2D")
+hitbox = NodePath("HitboxComponent2")
+bulletSpeed = 40
+
+[node name="Sprite_animator" type="Node2D" parent="."]
+
+[node name="Sprite2D" type="Sprite2D" parent="Sprite_animator"]
+texture = ExtResource("1_rmc5v")
+region_enabled = true
+region_rect = Rect2(0, 0, 32, 32)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="Sprite_animator" node_paths=PackedStringArray("enemyController", "sprite")]
+libraries = {
+&"": SubResource("AnimationLibrary_kr5ki")
+}
+autoplay = "idle"
+script = ExtResource("2_ih6q0")
+enemyController = NodePath("../..")
+sprite = NodePath("../Sprite2D")
+
+[node name="PhysicsBody" type="CollisionShape2D" parent="."]
+position = Vector2(-0.5, 1)
+shape = SubResource("RectangleShape2D_baixe")
+
+[node name="HealthComponent" parent="." instance=ExtResource("2_d5kk5")]
+
+[node name="HitboxComponent2" parent="." instance=ExtResource("3_ih6q0")]
+
+[node name="Hitbox" type="CollisionShape2D" parent="HitboxComponent2"]
+position = Vector2(0, 1)
+shape = SubResource("RectangleShape2D_rmc5v")
+debug_color = Color(0.6431373, 1, 0, 0.41960785)
+
+[node name="ShootTimer" type="Timer" parent="."]
+wait_time = 2.0
+autostart = true
+
+[node name="Area2D" type="Area2D" parent="."]
+collision_layer = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D"]
+shape = SubResource("CircleShape2D_d5kk5")
+debug_color = Color(0.92397726, 0.25352034, 0.28660706, 0.41960785)
+
+[node name="Vision" type="RayCast2D" parent="."]
+
+[connection signal="timeout" from="ShootTimer" to="." method="_on_shoot_timer_timeout"]

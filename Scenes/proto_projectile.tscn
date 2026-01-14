@@ -1,0 +1,101 @@
+[gd_scene load_steps=11 format=3 uid="uid://dyvvwyeih8kpp"]
+
+[ext_resource type="Script" uid="uid://dg0dptjyaahpp" path="res://Scripts/bullet_controller.gd" id="1_dwrfc"]
+[ext_resource type="Script" uid="uid://dbt3oebd7apv3" path="res://Scripts/bullet_animator.gd" id="2_a8dut"]
+[ext_resource type="Texture2D" uid="uid://olrum2wsncey" path="res://Assets/Art/ProtoBulletSpriteSheet.png" id="3_l1526"]
+[ext_resource type="PackedScene" uid="uid://coo1kppj18iht" path="res://Scenes/hitbox_component.tscn" id="4_y6tjx"]
+
+[sub_resource type="Animation" id="Animation_3jeai"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:region_rect")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Rect2(0, 0, 32, 32)]
+}
+
+[sub_resource type="Animation" id="Animation_vhrdh"]
+resource_name = "explode"
+length = 2.25
+loop_mode = 1
+step = 0.25
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:region_rect")
+tracks/0/interp = 0
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Rect2(0, 32, 32, 32), Rect2(32, 32, 32, 32), Rect2(64, 32, 32, 32), Rect2(96, 32, 32, 32), Rect2(128, 32, 32, 32), Rect2(160, 32, 32, 32), Rect2(192, 32, 32, 32), Rect2(224, 32, 32, 32), Rect2(256, 32, 32, 32)]
+}
+
+[sub_resource type="Animation" id="Animation_ka2wo"]
+resource_name = "flying"
+loop_mode = 1
+step = 0.25
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:region_rect")
+tracks/0/interp = 0
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.25, 0.5, 0.75),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [Rect2(0, 0, 32, 32), Rect2(32, 0, 32, 32), Rect2(64, 0, 32, 32), Rect2(96, 0, 32, 32)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_6o5hm"]
+_data = {
+&"RESET": SubResource("Animation_3jeai"),
+&"explode": SubResource("Animation_vhrdh"),
+&"flying": SubResource("Animation_ka2wo")
+}
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_lpv5m"]
+radius = 5.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_eilkj"]
+radius = 5.0
+
+[node name="Projectile" type="CharacterBody2D" node_paths=PackedStringArray("collisionShape", "hitbox")]
+collision_layer = 0
+collision_mask = 0
+script = ExtResource("1_dwrfc")
+collisionShape = NodePath("PhysicsBody")
+hitbox = NodePath("HitboxComponent")
+
+[node name="SpriteAnimator" type="Node2D" parent="." node_paths=PackedStringArray("bulletController", "animationPlayer", "sprite")]
+script = ExtResource("2_a8dut")
+bulletController = NodePath("..")
+animationPlayer = NodePath("AnimationPlayer")
+sprite = NodePath("Sprite2D")
+
+[node name="Sprite2D" type="Sprite2D" parent="SpriteAnimator"]
+texture = ExtResource("3_l1526")
+region_enabled = true
+region_rect = Rect2(0, 0, 32, 32)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="SpriteAnimator"]
+libraries = {
+&"": SubResource("AnimationLibrary_6o5hm")
+}
+autoplay = "flying"
+
+[node name="PhysicsBody" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_lpv5m")
+
+[node name="HitboxComponent" parent="." instance=ExtResource("4_y6tjx")]
+
+[node name="Hitbox" type="CollisionShape2D" parent="HitboxComponent"]
+shape = SubResource("CircleShape2D_eilkj")
