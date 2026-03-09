@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3 uid="uid://d3vt7te1ub1on"]
+[gd_scene load_steps=16 format=3 uid="uid://d3vt7te1ub1on"]
 
 [ext_resource type="Script" uid="uid://cb214mwx8r7e3" path="res://Scripts/player_controller.gd" id="1_gntrk"]
 [ext_resource type="Texture2D" uid="uid://da7y14h7dwidq" path="res://Assets/Art/ProtoCharacterSpriteSheet.png" id="1_xhfnw"]
@@ -6,6 +6,7 @@
 [ext_resource type="Script" uid="uid://b17wy8vwng6oi" path="res://Scripts/player_camera.gd" id="4_dewec"]
 [ext_resource type="PackedScene" uid="uid://bkxd2bknes1si" path="res://Scenes/health_component.tscn" id="5_nn08x"]
 [ext_resource type="PackedScene" uid="uid://coo1kppj18iht" path="res://Scenes/hitbox_component.tscn" id="6_52ee3"]
+[ext_resource type="Script" uid="uid://dw5ffyvwbjg3y" path="res://Scenes/parry.gd" id="7_52ee3"]
 
 [sub_resource type="Animation" id="Animation_gntrk"]
 length = 0.001
@@ -72,12 +73,15 @@ _data = {
 size = Vector2(13, 30)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_bhhdu"]
-size = Vector2(8, 30)
+size = Vector2(13, 30)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_nn08x"]
+size = Vector2(31, 58)
 
 [node name="Player" type="CharacterBody2D" node_paths=PackedStringArray("physicsBody", "hitbox", "grapple")]
 script = ExtResource("1_gntrk")
 physicsBody = NodePath("PhysicsBody")
-hitbox = NodePath("HitboxComponent/Hitbox")
+hitbox = NodePath("HitboxComponent/HitboxCollider")
 grapple = NodePath("GrappleShot")
 grappleGravity = 200
 grappleElasticity = 50
@@ -116,8 +120,20 @@ player_controller = NodePath("..")
 [node name="HealthComponent" parent="." instance=ExtResource("5_nn08x")]
 MAX_HEALTH = 1
 
-[node name="HitboxComponent" parent="." instance=ExtResource("6_52ee3")]
+[node name="HitboxComponent" parent="." node_paths=PackedStringArray("health_component") instance=ExtResource("6_52ee3")]
+collision_layer = 3
+collision_mask = 3
+health_component = NodePath("../HealthComponent")
 
-[node name="Hitbox" type="CollisionShape2D" parent="HitboxComponent"]
-position = Vector2(0, 1)
+[node name="HitboxCollider" type="CollisionShape2D" parent="HitboxComponent"]
+position = Vector2(-0.5, 1)
 shape = SubResource("RectangleShape2D_bhhdu")
+
+[node name="Parry" type="Area2D" parent="."]
+collision_layer = 2
+script = ExtResource("7_52ee3")
+
+[node name="ParryCollider" type="CollisionShape2D" parent="Parry"]
+position = Vector2(15.5, 0)
+shape = SubResource("RectangleShape2D_nn08x")
+debug_color = Color(0.91057897, 0.000108005406, 0.7312848, 0.41960785)

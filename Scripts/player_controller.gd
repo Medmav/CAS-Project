@@ -1,6 +1,6 @@
 extends CharacterBody2D
 class_name PlayerController
-
+var isFriendly = true
 @export var physicsBody : CollisionShape2D
 @export var hitbox : CollisionShape2D
 @export var grapple : RayCast2D
