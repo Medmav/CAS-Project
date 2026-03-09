@@ -93,12 +93,13 @@ size = Vector2(13, 30)
 radius = 300.0
 
 [node name="Enemy" type="CharacterBody2D" node_paths=PackedStringArray("shootTimer", "detectionArea", "hitbox", "visionRay")]
+collision_layer = 4
 script = ExtResource("1_ih6q0")
 shootTimer = NodePath("ShootTimer")
-detectionArea = NodePath("Area2D")
+detectionArea = NodePath("DetectionArea")
 hitbox = NodePath("HitboxComponent2")
 visionRay = NodePath("Vision Rays/Vision")
-bulletSpeed = 80
+bulletSpeed = 200
 
 [node name="Sprite_animator" type="Node2D" parent="."]
 
@@ -133,10 +134,10 @@ debug_color = Color(0.6431373, 1, 0, 0.41960785)
 wait_time = 2.0
 autostart = true
 
-[node name="Area2D" type="Area2D" parent="."]
+[node name="DetectionArea" type="Area2D" parent="."]
 collision_layer = 0
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DetectionArea"]
 shape = SubResource("CircleShape2D_d5kk5")
 debug_color = Color(0.92397726, 0.25352034, 0.28660706, 0.41960785)
 
